@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mutant Cinema — Cult, Horror, & Mutant Films</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Inline&family=Courier+Prime:wght@400;700&family=Creepster&family=Special+Elite&family=VT323&family=Oswald:wght@400;500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark:        #08090d;
+    --bg-panel:       #0e1018;
+    --gold:           #f5c518;
+    --gold-bright:    #ffd84d;
+    --blood:          #c1121f;
+    --ink:            #efe6d2;
+    --muted:          #8b8576;
+    --border-gold:    #b08d2a;
+    --shelf-blue:     #142142;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg-dark);
+    color: var(--ink);
+    font-family: 'Oswald', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* film-grain noise overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* ============================================
+     TOP NAV — gritty marquee bar
+     ============================================ */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(180deg, #0a0c14 0%, #14182a 100%);
+    border-top: 4px solid var(--gold);
+    border-bottom: 4px solid var(--gold);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.8);
+  }
+
+  .nav-wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    gap: 30px;
+  }
+
+  .brand {
+    display: block;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+    filter: drop-shadow(0 0 14px rgba(245, 197, 24, 0.25));
+  }
+  .brand img {
+    display: block;
+    height: 64px;
+    width: auto;
+  }
+  .brand:hover {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 18px rgba(245, 197, 24, 0.5));
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  nav > ul > li {
+    position: relative;
+  }
+
+  nav a, .menu-btn {
+    display: block;
+    padding: 12px 22px;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.95rem;
+    border: 2px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  nav a:hover, .menu-btn:hover, nav li.active > a, nav li.active > .menu-btn {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(245, 197, 24, 0.06);
+    text-shadow: 0 0 8px rgba(245, 197, 24, 0.6);
+  }
+
+  .menu-btn::after {
+    content: " ▾";
+    color: var(--gold);
+    font-size: 0.7em;
+    margin-left: 4px;
+  }
+
+  /* dropdown */
+  .dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #0a0c14;
+    border: 2px solid var(--gold);
+    border-top: none;
+    min-width: 220px;
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.9);
+    z-index: 50;
+  }
+
+  nav li.has-dropdown:hover .dropdown,
+  nav li.has-dropdown:focus-within .dropdown {
+    display: flex;
+  }
+
+  .dropdown a {
+    border: none;
+    border-bottom: 1px solid rgba(245, 197, 24, 0.15);
+    padding: 14px 22px;
+    font-size: 0.95rem;
+    background: transparent;
+  }
+  .dropdown a:last-child { border-bottom: none; }
+  .dropdown a:hover {
+    background: var(--gold);
+    color: #000;
+    text-shadow: none;
+  }
+
+  /* ============================================
+     VIEW SYSTEM
+     ============================================ */
+  .view {
+    display: none;
+    min-height: calc(100vh - 70px);
+  }
+  .view.active {
+    display: block;
+    animation: viewIn 0.6s ease;
+  }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============================================
+     HOME — full-bleed bumper
+     ============================================ */
+  .home-stage {
+    position: relative;
+    width: 100%;
+    min-height: calc(100vh - 70px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a1b27 0%, #000 80%);
+    overflow: hidden;
+    padding: 30px;
+  }
+
+  .home-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.15) 0px,
+        rgba(0,0,0,0.15) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .video-frame {
+    position: relative;
+    max-width: 1280px;
+    width: 100%;
+    aspect-ratio: 16/9;
+    border: 6px solid var(--gold);
+    box-shadow:
+      0 0 0 2px #000,
+      0 0 80px rgba(245, 197, 24, 0.3),
+      0 30px 80px rgba(0,0,0,0.9);
+    background: #000;
+  }
+
+  .video-frame video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #000;
+  }
+
+  /* Looping video that takes over once the main bumper ends */
+  .video-frame .bumper-loop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    z-index: 3;
+    display: block;
+  }
+  .video-frame .bumper-loop.show {
+    opacity: 1;
+  }
+
+  .video-tagline {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Bungee', sans-serif;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    font-size: 0.9rem;
+    z-index: 5;
+    text-shadow: 0 2px 0 #000, 0 0 20px #000;
+    text-align: center;
+  }
+
+  .unmute-hint {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 6;
+    background: rgba(0,0,0,0.7);
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 14px;
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .unmute-hint:hover {
+    background: var(--gold);
+    color: #000;
+  }
+
+  /* Big play overlay — appears if autoplay is blocked */
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.85) 100%);
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+  .play-overlay.hidden { opacity: 0; pointer-events: none; }
+
+  .play-overlay .play-btn {
+    width: clamp(80px, 12vw, 130px);
+    height: clamp(80px, 12vw, 130px);
+    border-radius: 50%;
+    background: var(--gold);
+    border: 4px solid #000;
+    box-shadow:
+      0 0 0 4px var(--gold),
+      0 0 60px rgba(245, 197, 24, 0.6),
+      0 10px 30px rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+  .play-overlay:hover .play-btn { transform: scale(1.08); }
+  .play-overlay .play-btn::before {
+    content: "";
+    width: 0; height: 0;
+    border-left: 30px solid #000;
+    border-top: 22px solid transparent;
+    border-bottom: 22px solid transparent;
+    margin-left: 8px;
+  }
+  .play-overlay .play-label {
+    position: absolute;
+    bottom: 18%;
+    color: var(--gold);
+    font-family: 'Bungee', sans-serif;
+    letter-spacing: 6px;
+    font-size: clamp(0.8rem, 1.4vw, 1.1rem);
+    text-transform: uppercase;
+    text-shadow: 0 0 20px #000, 0 2px 0 #000;
+  }
+
+  /* Error banner if video fails to load */
+  .video-error {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.95);
+    color: var(--ink);
+    padding: 30px;
+    text-align: center;
+    font-family: 'Special Elite', cursive;
+  }
+  .video-error.show { display: flex; }
+  .video-error h3 {
+    color: var(--blood);
+    font-family: 'Bungee', sans-serif;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+  }
+  .video-error p {
+    max-width: 600px;
+    line-height: 1.6;
+    color: var(--muted);
+    font-size: clamp(0.85rem, 1.1vw, 0.95rem);
+    margin-bottom: 8px;
+  }
+  .video-error code {
+    background: #1a1a1a;
+    color: var(--gold);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: 'VT323', monospace;
+    font-size: 1.05em;
+  }
+
+  /* ============================================
+     SCRIPTS — case overlay + read script panel
+     ============================================ */
+  .scripts-stage {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    background:
+      radial-gradient(ellipse at top, rgba(20,33,66,0.4) 0%, transparent 70%),
+      var(--bg-dark);
+  }
+
+  .case-frame {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    aspect-ratio: 1881 / 2340;
+  }
+
+  .case-frame img.case-bg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* invisible click hotspots over each DVD case */
+  .hotspot {
+    position: absolute;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    z-index: 5;
+  }
+
+  .hotspot:hover,
+  .hotspot.selected {
+    /* no visual highlight — clean cursor only */
+  }
+
+  /* hotspot positions are % of the underlying image */
+  .hotspot.ghoulish  { left: 4.0%;  top: 26.5%; width: 16.5%; height: 23.5%; }
+  .hotspot.atrocious { left: 20.5%; top: 27.5%; width: 14.5%; height: 22.5%; }
+  .hotspot.drivebuys { left: 35.0%; top: 28.0%; width: 19.5%; height: 22.0%; }
+  .hotspot.read-intro { left: 68.5%; top: 53.0%; width: 17.0%; height: 3.4%; }
+
+  /* the summary overlay sits on top of the black "read script" panel */
+  .summary-overlay {
+    position: absolute;
+    left: 56.5%;
+    top: 27.5%;
+    width: 36.5%;
+    height: 22%;
+    overflow: hidden;
+    padding: 22px 26px;
+    z-index: 4;
+    pointer-events: none;
+    color: var(--ink);
+  }
+
+  .summary-overlay .empty-state {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: rgba(245, 197, 24, 0.65);
+    font-family: 'Special Elite', cursive;
+    font-size: clamp(0.75rem, 1.1vw, 1rem);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1.6;
+  }
+
+  .summary-overlay .empty-state span {
+    display: block;
+    border: 1px dashed rgba(245, 197, 24, 0.3);
+    padding: 14px 18px;
+    max-width: 80%;
+  }
+
+  .summary-content {
+    display: none;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+    animation: summaryIn 0.5s ease;
+  }
+  .summary-content.show { display: block; }
+
+  @keyframes summaryIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* slim scrollbar */
+  .summary-content::-webkit-scrollbar { width: 6px; }
+  .summary-content::-webkit-scrollbar-track { background: transparent; }
+  .summary-content::-webkit-scrollbar-thumb {
+    background: rgba(245, 197, 24, 0.3);
+    border-radius: 3px;
+  }
+
+  /* ----- Image-based movie titles ----- */
+  .title-img {
+    display: block;
+    max-width: 80%;
+    max-height: clamp(36px, 5.5vw, 64px);
+    width: auto;
+    height: auto;
+    margin-bottom: 6px;
+  }
+  /* per-movie glow / drop-shadow that complements each panel's color theme */
+  .ghoulish .title-img {
+    filter: drop-shadow(0 0 12px rgba(120, 180, 255, 0.55))
+            drop-shadow(0 0 28px rgba(80, 140, 240, 0.3));
+  }
+  .atrocious .title-img {
+    filter: drop-shadow(0 0 14px rgba(255, 42, 42, 0.5))
+            drop-shadow(2px 0 0 rgba(0, 214, 255, 0.4))
+            drop-shadow(-2px 0 0 rgba(255, 0, 64, 0.4));
+  }
+  .drivebuys .title-img {
+    filter: drop-shadow(0 0 12px rgba(255, 126, 179, 0.5))
+            drop-shadow(0 0 22px rgba(101, 210, 255, 0.3));
+  }
+  /* keep the VHS jitter animation on the atrocious title */
+  .title-img.title-jitter {
+    animation: vhsJitter 3s infinite;
+  }
+
+  /* ----- GHOULISH summary — supernatural / haunted ----- */
+  .summary-content.ghoulish {
+    font-family: 'Oswald', sans-serif;
+  }
+  .ghoulish .title {
+    font-family: 'Creepster', cursive;
+    color: #b9d4ff;
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    letter-spacing: 3px;
+    text-shadow:
+      0 0 12px rgba(120, 180, 255, 0.7),
+      0 0 30px rgba(80, 140, 240, 0.4);
+    margin-bottom: 4px;
+  }
+  .ghoulish .subtitle {
+    font-style: italic;
+    color: #8aa4cc;
+    font-size: clamp(0.7rem, 0.95vw, 0.9rem);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .ghoulish .logline {
+    font-size: clamp(0.7rem, 0.95vw, 0.9rem);
+    line-height: 1.5;
+    margin-bottom: 8px;
+    color: #e8e4d0;
+  }
+  .ghoulish .meta {
+    font-size: clamp(0.6rem, 0.8vw, 0.75rem);
+    color: #8aa4cc;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-top: 1px solid rgba(120, 180, 255, 0.3);
+    padding-top: 6px;
+    margin-top: 6px;
+  }
+
+  /* ----- ATROCIOUS summary — VHS / grindhouse ----- */
+  .summary-content.atrocious {
+    font-family: 'Special Elite', cursive;
+    color: #f0e6c8;
+    position: relative;
+  }
+  /* VHS scanline effect */
+  .summary-content.atrocious::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(255,255,255,0.04) 3px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+  .atrocious .title {
+    font-family: 'Bungee Inline', sans-serif;
+    color: #ff2a2a;
+    font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+    letter-spacing: 4px;
+    text-shadow:
+      2px 0 0 #00d6ff,
+      -2px 0 0 #ff0040,
+      0 0 18px rgba(255, 42, 42, 0.5);
+    animation: vhsJitter 3s infinite;
+    margin-bottom: 2px;
+  }
+  .atrocious .subtitle {
+    color: #ffce4d;
+    font-size: clamp(0.65rem, 0.85vw, 0.8rem);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .atrocious .quote {
+    font-style: italic;
+    color: #ff6b6b;
+    font-size: clamp(0.75rem, 1vw, 0.95rem);
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 0 #000;
+    border-left: 3px solid #ff2a2a;
+    padding-left: 10px;
+  }
+  .atrocious .body {
+    font-size: clamp(0.7rem, 0.92vw, 0.88rem);
+    line-height: 1.55;
+    color: #e8dec0;
+    text-shadow: 1px 1px 0 #000;
+  }
+  @keyframes vhsJitter {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-1px, 0); }
+    40% { transform: translate(1px, -1px); }
+    60% { transform: translate(0, 1px); }
+    80% { transform: translate(-1px, 0); }
+  }
+
+  /* ----- DRIVEBUYS summary — neon urban ----- */
+  .summary-content.drivebuys {
+    font-family: 'Oswald', sans-serif;
+  }
+  .drivebuys .title {
+    font-family: 'Permanent Marker', cursive;
+    color: #ffb347;
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #ff7eb3 0%, #ffb347 50%, #65d2ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 8px rgba(255, 126, 179, 0.4));
+    margin-bottom: 6px;
+  }
+  .drivebuys .tag {
+    color: #ff7eb3;
+    font-size: clamp(0.65rem, 0.85vw, 0.8rem);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+  .drivebuys .body {
+    font-size: clamp(0.72rem, 0.95vw, 0.9rem);
+    line-height: 1.55;
+    color: #e8e4d0;
+  }
+
+  /* ============================================
+     INTRO / SCRIPT PAGE
+     ============================================ */
+  .intro-stage {
+    padding: 30px 20px 60px;
+    background:
+      radial-gradient(ellipse at top, rgba(20,33,66,0.4) 0%, transparent 70%),
+      var(--bg-dark);
+    min-height: calc(100vh - 70px);
+  }
+
+  .intro-toolbar {
+    max-width: 850px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    padding: 10px 18px;
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .back-btn:hover {
+    background: var(--gold);
+    color: #000;
+  }
+  .back-btn::before { content: "◂"; font-size: 1.1em; }
+
+  .intro-toolbar .crumb {
+    color: var(--muted);
+    font-family: 'Special Elite', cursive;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+  }
+  .intro-toolbar .crumb b { color: var(--gold); }
+
+  /* "Page" — a sheet of paper sitting on the dark stage */
+  .script-page {
+    max-width: 850px;
+    margin: 0 auto;
+    background: #f4ecd8;
+    color: #1a1a1a;
+    padding: 60px 70px 80px;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.3),
+      0 30px 60px rgba(0,0,0,0.7),
+      0 60px 120px rgba(0,0,0,0.5);
+    border-radius: 2px;
+    position: relative;
+    /* paper grain */
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.06'/></svg>"),
+      linear-gradient(180deg, #f4ecd8 0%, #ede2c4 100%);
+  }
+
+  /* Title block at top of script */
+  .script-title {
+    text-align: center;
+    margin-bottom: 50px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid rgba(0,0,0,0.2);
+  }
+  .script-title h1 {
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 1.6rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 30px;
+    text-decoration: underline;
+  }
+  .script-title .by {
+    font-size: 0.85rem;
+    margin: 8px 0;
+  }
+  .script-title .author {
+    font-size: 0.95rem;
+    margin: 4px 0;
+  }
+  .script-title .copyright {
+    font-size: 0.75rem;
+    margin-top: 24px;
+    opacity: 0.7;
+  }
+
+  /* Screenplay element formatting */
+  .scene-heading {
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 1.6em;
+    margin-bottom: 0.6em;
+  }
+  .action {
+    margin: 0.9em 0;
+  }
+  .character {
+    text-transform: uppercase;
+    margin-top: 1.2em;
+    margin-bottom: 0;
+    margin-left: 38%;
+  }
+  .parenthetical {
+    margin-left: 30%;
+    margin-bottom: 0;
+    font-style: italic;
+  }
+  .dialogue {
+    margin: 0 12% 0 18%;
+  }
+  .transition {
+    text-align: right;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 1.6em;
+  }
+
+  /* Responsive script page */
+  @media (max-width: 700px) {
+    .script-page { padding: 30px 24px 50px; font-size: 0.85rem; }
+    .character { margin-left: 28%; }
+    .parenthetical { margin-left: 22%; }
+    .dialogue { margin: 0 8% 0 12%; }
+    .script-title h1 { font-size: 1.2rem; }
+  }
+  footer {
+    background: #06070b;
+    border-top: 2px solid var(--gold);
+    padding: 24px 32px;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Special Elite', cursive;
+    letter-spacing: 2px;
+    font-size: 0.85rem;
+  }
+  footer .skull { color: var(--gold); }
+
+  /* ============================================
+     Responsive tweaks
+     ============================================ */
+  @media (max-width: 800px) {
+    .nav-wrap { flex-direction: column; gap: 10px; padding: 14px; }
+    .brand img { height: 48px; }
+    nav a, .menu-btn { padding: 10px 14px; font-size: 0.85rem; letter-spacing: 1px; }
+    .summary-overlay { padding: 12px 14px; }
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <a class="brand" data-view="home"><img src="assets/logo.png" alt="Mutant Cinema"></a>
+    <nav>
+      <ul>
+        <li class="active" data-nav="home"><a data-view="home">Home</a></li>
+        <li data-nav="scripts"><a data-view="scripts">Scripts</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ============== HOME VIEW ============== -->
+<section class="view active" id="view-home">
+  <div class="home-stage">
+    <div class="video-frame">
+      <button class="unmute-hint" id="unmuteBtn">🔇 Tap for sound</button>
+      <video id="bumper" src="assets/MC_Bumber.mp4" autoplay muted playsinline preload="auto"></video>
+      <video id="bumperLoop" class="bumper-loop" src="assets/intros_0.mp4" muted playsinline preload="auto" poster="assets/MC_Still.png"></video>
+
+      <!-- shown if autoplay is blocked -->
+      <div class="play-overlay" id="playOverlay">
+        <div class="play-btn"></div>
+        <div class="play-label">▸ Click to Play ◂</div>
+      </div>
+
+      <!-- shown if video fails to load -->
+      <div class="video-error" id="videoError">
+        <h3>⚠ Video failed to load</h3>
+        <p>The bumper video could not be loaded. Check that <code>assets/MC_Bumber.mp4</code> sits next to <code>index.html</code>.</p>
+        <p>If you opened this file directly, try serving it locally instead:<br><code>python3 -m http.server 8000</code> then visit <code>http://localhost:8000</code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SCRIPTS VIEW ============== -->
+<section class="view" id="view-scripts">
+  <div class="scripts-stage">
+    <div class="case-frame">
+      <img class="case-bg" src="assets/case.png" alt="Mutant Cinema video store">
+
+      <!-- click hotspots -->
+      <button class="hotspot ghoulish"  data-movie="ghoulish"  aria-label="Ghoulish"></button>
+      <button class="hotspot atrocious" data-movie="atrocious" aria-label="Atrocious"></button>
+      <button class="hotspot drivebuys" data-movie="drivebuys" aria-label="Drivebuys"></button>
+      <button class="hotspot read-intro" id="readIntroBtn" aria-label="Read Intro"></button>
+
+      <!-- summary overlay (sits on top of the black panel in case.png) -->
+      <div class="summary-overlay">
+
+        <div class="empty-state" id="emptyState">
+          <span>▸ Click a DVD case to load script summary</span>
+        </div>
+
+        <div class="summary-content ghoulish" id="summary-ghoulish">
+          <img class="title-img" src="assets/ghoulish.png" alt="Ghoulish">
+          <div class="subtitle">The house is not hers…</div>
+          <div class="logline">A woman possessed by eldritch horror terrorizes a couple in a secluded mansion.</div>
+          <div class="meta">Genre: Horror &nbsp;•&nbsp; Runtime: 85 min<br>Written &amp; Created by Dee Harris</div>
+        </div>
+
+        <div class="summary-content atrocious" id="summary-atrocious">
+          <img class="title-img title-jitter" src="assets/atrocious.png" alt="Atrocious">
+          <div class="subtitle">— inspired by true events —</div>
+          <div class="quote">“No matter what happens, don't stop filming.”</div>
+          <div class="body">A YouTuber and her team investigate a mythical Louisiana swamp, rumored to be inhabited by the inbred descendants of slaves who were experimented on. However, something far more sinister lurks beneath the surface…</div>
+        </div>
+
+        <div class="summary-content drivebuys" id="summary-drivebuys">
+          <img class="title-img" src="assets/drivebuys.png" alt="Drive Buys">
+          <div class="tag">// TV Series</div>
+          <div class="body">A struggling but sharp-tongued rideshare driver navigates a revolving door of bizarre passengers, personal chaos, and late-night misadventures — discovering that every ride is a chance to hustle, heal, or completely derail their life.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== INTRO / SCRIPT VIEW ============== -->
+<section class="view" id="view-intro">
+  <div class="intro-stage">
+    <div class="intro-toolbar">
+      <button class="back-btn" data-view="scripts">Back to Scripts</button>
+      <div class="crumb">Reading: <b id="introCrumb">—</b></div>
+    </div>
+
+    <!-- Ghoulish intro -->
+    <article class="script-page" id="intro-ghoulish" style="display:none">
+      <div class="script-title">
+        <h1>GHOULISH</h1>
+        <div class="by">Written by</div>
+        <div class="author">Dee Harris</div>
+        <div class="copyright">Copyright © 2024</div>
+      </div>
+
+      <p class="action">THE YEAR IS 1993.</p>
+
+      <p class="scene-heading">INT. CAR — NIGHT</p>
+
+      <p class="action">"KISS ON MY LIST" by HALL &amp; OATES is playing on the radio. MATT is driving in silence alongside his wife LILI, as she stares out the window. They're both White and in their early forties. After glancing in her direction a couple of times, Matt decides to break the silence.</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">Lil. Lil babe, come on. The movie wasn't that bad.</p>
+
+      <p class="character">LILI</p>
+      <p class="parenthetical">(scoffs)</p>
+      <p class="dialogue">"Demolition Man"? Seriously, Matt?</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">What? It was either that or The Joy Luck Club.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">And you knew how bad I wanted to see it!</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">Babe, come on. It's gonna be on video in like two weeks. Besides, it's not like you don't know what's gonna happen. You read that book like it's The Bible.</p>
+
+      <p class="character">LILI</p>
+      <p class="parenthetical">(gasps, taps Matt on arm)</p>
+      <p class="dialogue">I do not!</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">Yeah you do!</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Okay, fair enough. But I don't say anything when you and Travis stay up at all hours playing that…game box.</p>
+
+      <p class="character">MATT</p>
+      <p class="parenthetical">(laughs)</p>
+      <p class="dialogue">Game box?</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Yeah.</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">For your information, it's called a Super Nintendo.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Oh really?</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">That's right and lemme tell you something else. That kid, is exceptional at it. Takes after his old man. Me being an undefeated pinball wizard and all.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Yeah right.</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">Who knows? Maybe one day he'll make a living at it.</p>
+
+      <p class="character">LILI</p>
+      <p class="parenthetical">(pats Matt on the arm)</p>
+      <p class="dialogue">Sure. Keep dreaming, hon.</p>
+
+      <p class="character">MATT</p>
+      <p class="parenthetical">(sighs, a beat)</p>
+      <p class="dialogue">We did alright, huh?</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Hmm? What do you mean?</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">I'm talking about us. Think about it. We had Ryan our Senior year in college. Moved to Cary, found jobs, got married…then Candice, Dani and Travis came along and…let's just say I'm the luckiest guy in the Universe.</p>
+
+      <p class="action">Lili smiles and grabs Matt's hand.</p>
+
+      <p class="character">LILI</p>
+      <p class="parenthetical">(kisses Matt's hand)</p>
+      <p class="dialogue">I'd say we're both pretty lucky.</p>
+
+      <p class="character">MATT</p>
+      <p class="parenthetical">(kisses Lili's hand)</p>
+      <p class="dialogue">Yeah.</p>
+
+      <p class="action">Matt looks at the clock on the dashboard.</p>
+
+      <p class="character">MATT (CONT'D)</p>
+      <p class="dialogue">Uh oh.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">What's wrong?</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">It's 11:37. We told Lisa we'd be back by 11. Should've gotten Candace to sit for us.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">She's staying at the Kissinger's this weekend. But that leaves…</p>
+
+      <p class="action">They look at each other.</p>
+
+      <p class="character">MATT &amp; LILI</p>
+      <p class="parenthetical">(simultaneously)</p>
+      <p class="dialogue">The diabolical duo.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Yeah. Might wanna get a move on, or there might not be a house to come home to.</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">Come on, they're not that bad. Besides, I'll just throw Lisa an extra twenty for her trouble.</p>
+
+      <p class="character">LILI</p>
+      <p class="parenthetical">(a beat, sighs)</p>
+      <p class="dialogue">I miss my baby.</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">Who?</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Ryan, who else? I hope he comes home this weekend.</p>
+
+      <p class="character">MATT</p>
+      <p class="parenthetical">(singsong)</p>
+      <p class="dialogue">I bet I can guess why.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Matt, don't start.</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">What? Come on Lili, it's no secret. You've been trying to play matchmaker with Ryan and Lisa since they were kids.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">It's just that they're so adorable together. I can't stand it.</p>
+
+      <p class="character">MATT</p>
+      <p class="dialogue">Hey, I don't blame you. She's a pretty girl, gets good grades, comes from a great family…what's not to like? Even Dani likes her and that in itself deserves a trophy. Speaking of this weekend, Justin's sleeping over tomorrow night so we might have to—</p>
+
+      <p class="action">A black cat with a rat in its mouth stops in the middle of the road in front of their car and doesn't move.</p>
+
+      <p class="character">LILI</p>
+      <p class="dialogue">Matt! Jesus!</p>
+
+      <p class="action">In an attempt to avoid the inevitable, Matt SLAMS on the brakes and over corrects, causing the car to SPIN out into a nearby lane. An upcoming eighteen wheeler CRASHES into their car causing it to flip over MULTIPLE times, killing them on impact.</p>
+
+      <p class="transition">FADE TO WHITE.</p>
+    </article>
+
+    <!-- Atrocious intro -->
+    <article class="script-page" id="intro-atrocious" style="display:none">
+      <div class="script-title">
+        <h1>ATROCIOUS</h1>
+        <div class="by">Written by</div>
+        <div class="author">Dee Harris</div>
+        <div class="copyright">Copyright © 2024</div>
+      </div>
+
+      <p class="scene-heading">INT. VAN — NIGHT</p>
+
+      <p class="action">A Hispanic woman in her late twenties / early thirties named LYDIA is driving a sprinter van down a dark unpaved road in the woods. Her cameraman DAVE, a heavyset Asian American man around the same age, FILMS her along with their surroundings.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Okay you guys. We're almost at the infamous Tiernan House now. As close as GPS will allow anyway, and lemme tell you, we are so off the beaten path I'm not surprised we don't have signal.</p>
+      <p class="parenthetical">(a beat)</p>
+      <p class="dialogue">How ya feeling, Dave?</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">Put it this way. A human's ass contains three states of matter: solids, liquids &amp; gases. I've cycled all three in one sitting.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">You mean one shitting?</p>
+
+      <p class="character">BOTH</p>
+      <p class="dialogue">Ahhh ha.</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">No but seriously though, something about this one feels different. Like it's obvious we're the only ones out here but, I dunno. It's like we're being watched, maybe?</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Well that's good right? When you feel it in the air like that it means you're getting close. Lemme know what you guys think in the comments. Good sign or bad omen?</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">Shouldn't our turn have come up by now?</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">It feels that way, right?</p>
+
+      <p class="action">Lydia turns on the overhead light.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Here, check the map.</p>
+
+      <p class="action">As Dave reaches for it, FLASHING LIGHTS appear as a black truck pulls up behind them from a dip in the woods. Floodlights turn on ahead of them, revealing a blockade of more black trucks and military vehicles. Lydia comes to a stop.</p>
+
+      <p class="character">LYDIA (CONT'D)</p>
+      <p class="dialogue">Oh my God, what the hell is going on?</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">Shit. Fuck. Fuck. Shit. Fuck! Okay okay, Lydia, just do what they say okay? I'm not tryna die out here tonight.</p>
+
+      <p class="character">VOICE ON MEGAPHONE</p>
+      <p class="dialogue">By order of the United States government. I need you to kill the engine, turn off your recording device and slowly exit the vehicle.</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">Oh fuck. Button cam.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">What?!</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">Button cam. Turn on your button cam!</p>
+
+      <p class="scene-heading">EXT. OUTSIDE — NIGHT</p>
+
+      <p class="action">A man in a suit escorted by two military personnel approach them. Their voices and faces are DISTORTED.</p>
+
+      <p class="character">MAN IN SUIT</p>
+      <p class="dialogue">Good evening. Identification please.</p>
+
+      <p class="action">They comply. He looks over them and hands them to one of his escorts.</p>
+
+      <p class="character">MAN IN SUIT</p>
+      <p class="dialogue">Is there a reason you two are out here tonight?</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">We were just out here to film—</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Hi. My name is Lydia Gutierrez and this is my camera man David Chou. We're from a YouTube &amp; TikTok channel called Crime Traveler. Maybe you've heard of it?</p>
+
+      <p class="character">MAN IN SUIT</p>
+      <p class="dialogue">I have not.</p>
+
+      <p class="action">Dave looks over and sees personnel searching their van and examining the camera.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Well we have 2.3 million subscribers and we're doing a research piece on the 1989 incident at Tiernan House.</p>
+
+      <p class="character">MAN IN SUIT</p>
+      <p class="dialogue">This area is off limits to the general public, ma'am.</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">We apologize, Sir, we weren't aware.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">But Sir, are you aware of what happened to Stanley Masterson and his group of friends in that house?</p>
+
+      <p class="character">MAN IN SUIT</p>
+      <p class="dialogue">Ma'am, I cannot confirm nor deny that information.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Allegedly he was the inventor of a device called AfterWav, which allowed access into the spirit plane or maybe alternate realities of some—</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">Lydia, stop.</p>
+
+      <p class="action">The escort returns with their IDs.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Okay! It's just that, Sir, we've come such a long way… Is there anything off the record you can tell us?</p>
+
+      <p class="action">The car search is finished and he gives them their ID cards.</p>
+
+      <p class="character">MAN IN SUIT</p>
+      <p class="dialogue">Sure. Sherwood Hills and the western perimeter of Dion Rd is a restricted area in the interest of National Security. Consider this your first and final warning. Have a good night.</p>
+
+      <p class="character">DAVE (O.S.)</p>
+      <p class="dialogue">Lydia, let's go. Come on.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="parenthetical">(sighs)</p>
+      <p class="dialogue">Shit, alright. Alright.</p>
+
+      <p class="action">The footage ENDS and TRANSITIONS into Lydia addressing her followers from home.</p>
+
+      <p class="scene-heading">INT. HOME OFFICE — DAY</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">So as you guys can see, that's as far as we were allowed to go. Uneventful compared to our other investigations, but ask yourself one thing. What exactly are they hiding out there? Why the secrecy? I guess that in itself is an answer.</p>
+      <p class="parenthetical">(a beat)</p>
+      <p class="dialogue">Anyways, like and subscribe and be sure to leave in the comments where else you'd like us to go. No place is off limits. Be sure to purchase your Crime Traveler merch in the link below.</p>
+
+      <p class="scene-heading">INT. LIVING ROOM — NIGHT</p>
+
+      <p class="action">Lydia is watching TV while eating pizza when the doorbell RINGS. It's Dave.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Hey, you were supposed to be here an hour ago.</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">Forget all that. Have you seen the comments on our last video?</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Nah. I don't usually check 'em til the next day. You know that.</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">I need you to see something.</p>
+
+      <p class="action">They sit down and open Dave's laptop to the YouTube comment section. Most of the requests are for her to investigate OHKACHOA SWAMP.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Ohkachoa swamp. I've heard of that.</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">Exactly how much have you heard?</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Not that much. Just that some crocodile hunter / survivalist guy went missing down there in the mid nineties. He was investigating other people who disappeared there over the years. Why? What's wrong?</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">Alexander Falcon. And it's five hundred and sixty three people, to be exact. That's just the ones they've been able to count. That's more than double the victims of Lake Lanier.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Lake Lanier? I'm not making the connection.</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">Have you ever heard of Delphine LaLaurie?</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Yeah. She was some sick bitch slave owner in Louisiana. I think her husband was some mad scientist or something.</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">That's only part of it. He conducted experiments on certain slaves. Tortured 'em. Made 'em into, like, sideshow attractions. Legend has it that some of them escaped into the Ohkachoa Swamp and that their descendants live there 'til this day. Like on some Black "Wrong Turn" / "Hills Have Eyes" type shit.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="parenthetical">(laughs)</p>
+      <p class="dialogue">Are you fuckin' kiddin' me?</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">Do you see me laughing?</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">No, no, Dave — this is great! Can you imagine what a trip like this would do to our viewership? Merch sales would go through the roof just off the rumors alone.</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">Are you hearing yourself? I'm not going anywhere near that place.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">What?</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">Don't <i>what</i> me. Are you insane? We barely got out by the wrinkle of our nuts doing the last one. The fact they didn't confiscate the camera with you saying "Button cam, button cam" and kill us both was nothing short of a miracle.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Probably because whoever saw it wants the truth out there as much as we do. People on all sides. Who knows? They probably watch the show.</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">I don't give a shit, Lydia. I'm not going down into some wretched swamp with an evil history just so some inbred can wear my skin as a T-shirt.</p>
+
+      <p class="character">LYDIA</p>
+      <p class="dialogue">Dave, will you listen to yourself?</p>
+
+      <p class="character">DAVE</p>
+      <p class="dialogue">No. I want you to listen to myself. Lyd, you're my best friend. I love you like the sister I never wanted. So I know I can't talk you out of this. But understand: if you do decide to go through with it, you're gonna need a new camera man.</p>
+    </article>
+
+    <!-- Drive Buys intro -->
+    <article class="script-page" id="intro-drivebuys" style="display:none">
+      <div class="script-title">
+        <h1>DRIVEBUYS</h1>
+        <div class="by">Written &amp; Created by</div>
+        <div class="author">Dee Harris</div>
+        <div class="copyright">Copyright © 2025 </div>
+      </div>
+
+      <p class="scene-heading">INT. CAR — DAY</p>
+
+      <p class="action">DEE, a heavyset, light-skinned Black guy — mid-thirties with medium length hair and tattoos — is at a gas station, parked behind the wheel of a comfortable sized sedan. He's watching "CECIL GOES WONKADOODLE," an obscure and offbeat comedy on YouTube.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Damn. This shit need more episodes.</p>
+
+      <p class="action">An ALERT comes in from a rideshare app called "DRIVE-THRU." The request for pickup is JUANITA. An older, matronly Black woman in her sixties. She's six point three miles away. Dee accepts.</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(sighs)</p>
+      <p class="dialogue">Well, back to the bullshit.</p>
+
+      <p class="action">Dee cranks up and LEAVES the station.</p>
+
+      <p class="scene-heading">INT. CAR — DAY</p>
+
+      <p class="action">Dee turns into the parking lot of a church called "ADONAI WORLD MINISTRIES" and waits out front.</p>
+
+      <p class="action">A moment later, Juanita comes outside. With no regard for time, she stops to chat with three ladies standing outside the door.</p>
+
+      <p class="character">DEE (CONT'D)</p>
+      <p class="parenthetical">(to himself)</p>
+      <p class="dialogue">Come on, lady. Let's get a move on.</p>
+
+      <p class="action">She's STILL talking.</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(annoyed)</p>
+      <p class="dialogue">Come on, man.</p>
+      <p class="parenthetical">(a beat)</p>
+      <p class="dialogue">Finally.</p>
+
+      <p class="action">Juanita makes her way to the car and gets into the backseat. Physically, she's the epitome of what it means to be called a "church lady."</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Hey, Miss Juanita. How you doing?</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">I'm good, baby. How you doing?</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(ponders)</p>
+      <p class="dialogue">Blessed.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Ain't no other way to be, honey. I know that's right.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">So, what's going on at church on a Thursday? You work there?</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Ooh, child. What I don't do over there? I'm the program director, the worship leader and I'm on the board of trustees.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Are you serious?</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Hm mm.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">That sounds like a whole LOTTA responsibility.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">You ain't kiddin. But it gives me a purpose…and serving God is something we should all strive to do.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Yes ma'am. Totally agree.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Yes, Lord.</p>
+
+      <p class="scene-heading">MOMENTS LATER.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">So, you got any babies? Handsome young man like you oughta have at least two.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">No ma'am. Not yet.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Well, what you waiting on? I have two sons and three daughters. Seven beautiful grandbabies. You wanna see a picture of 'em?</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Sure.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Okay, let's see here.</p>
+
+      <p class="action">She goes through her phone.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Here we go. That's granny's sugar babies.</p>
+
+      <p class="action">Dee pulls up to a RED LIGHT and takes the phone.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Lemme see. Oh wow! These two remind me of my nieces.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Do they?</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Yes ma'am. You have a very lovely family.</p>
+
+      <p class="action">He hands her back her phone.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Thank you, baby! Well, lemme see your nieces! You got any pictures of 'em?</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Oh yes ma'am, I do. Hold on, lemme see something.</p>
+
+      <p class="action">Dee opens his photo album and starts scrolling, but the light turns GREEN. He hands her his phone.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">There they go. Just click on the third picture in the top row.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Lemme see.</p>
+      <p class="parenthetical">(a beat)</p>
+      <p class="dialogue">Hmmph. Hmmm mm. Hmm mm mm.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">You see it?</p>
+
+      <p class="action">Putting on her glasses.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Oh, I can see it.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">So, what you think?</p>
+
+      <p class="character">JUANITA</p>
+      <p class="parenthetical">(clears throat)</p>
+      <p class="dialogue">Umm…can I be openly honest without it affecting my Drive-Thru score?</p>
+
+      <p class="action">She doesn't take her eyes off the phone screen.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">I mean, it's a safe space. You can say what you feel.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Alright. Here goes.</p>
+      <p class="parenthetical">(a beat)</p>
+      <p class="dialogue">That, is too much dick for a day.</p>
+
+      <p class="action">Dee is caught off guard and completely mortified.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Hmph. Too much dick for a dime. You sho got some meat on you, boy!</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(in shock)</p>
+      <p class="dialogue">What?!</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Dick 'bout the width of a Nokia brick. Loin hammercy, peenus. Shabba dabba ding dong.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Ah hell nah. Can you gimme my phone back please, ma'am?</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">What's wrong? It ain't like I'ma ever see you again.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Ain't nobody say you could go through my phone. You blasphemous as hell, plus I don't even know where we headed.</p>
+
+      <p class="action">Dee sticks his hand out.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Hell, you don't need no phone for that. I can tell you where to go — just keep straight.</p>
+
+      <p class="action">She looks up and reluctantly hands him his phone.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">And what's blasphemous is my damn husband not putting his mouth on me for fifteen years. That's sacrilegious.</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(a beat)</p>
+      <p class="dialogue">Damn.</p>
+      <p class="parenthetical">(pause)</p>
+      <p class="dialogue">Fifteen years?</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">You heard me. Acts like since the kitty turned gray it can't catch a stray. Shiiit. Plenty puppy dogs wanna get a wag of this tail.</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(scoffs)</p>
+      <p class="dialogue">I bet.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="parenthetical">(scoffs, low)</p>
+      <p class="dialogue">I'm wet.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Huh?</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Huh?</p>
+
+      <p class="action">Uncomfortable silence.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">So, uh…</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">So shit. You got a girlfriend?</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Uh, yes ma'am.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Miss me with the ma'am. A simple yes is good enough. Is she cute?</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">I'd like to think so.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">She ain't. 'Cause if she was, you wouldn't have to think. You woulda been like, "Yeah. My bitch baaaaddd."</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Well shit, she is.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="dialogue">Too late.</p>
+
+      <p class="action">"BOW BOW BOW (F MY BABY DAD)" by SEXXY RED starts playing on satellite radio.</p>
+
+      <p class="character">JUANITA</p>
+      <p class="parenthetical">(listens)</p>
+      <p class="dialogue">Hold up. Who that? Sexxy? Ooh, turn that up some! Yeahhh.</p>
+      <p class="parenthetical">(starts singing along)</p>
+
+      <p class="action">OPENING CREDITS SEQUENCE — MONTAGE of North Carolina landmarks and scenery, interspersed with Dee picking up customers all over the city, to the tune of "BACK &amp; FORTH" by CAMEO.</p>
+
+      <p class="scene-heading">INT. CAR — DAY</p>
+
+      <p class="action">Dee is parked at an airport queue, vaping and talking to his cousin on CarPlay. His phone shows the picture of a young, dark-skinned Black guy with waves. The name "COLONEL SANDERS" is at the top of the screen.</p>
+
+      <p class="action">Colonel, in a heavy Houston accent, SINGS the chorus to "WEED" by OG BOO DIRTY off-key.</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(sighs)</p>
+      <p class="dialogue">I swear, Colonel. It's just never-ending — your bullshit.</p>
+
+      <p class="character">COLONEL (O.S.)</p>
+      <p class="parenthetical">(laughs)</p>
+      <p class="dialogue">What's wrong, cuh? That church lady got to you, huh?</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">Bro, the shit just weird, yo. Every day it's another character. This shit like a TV show I ain't getting paid for.</p>
+
+      <p class="character">COLONEL (O.S.)</p>
+      <p class="dialogue">I know what you mean, cuh. It be like that sometimes. Lemme ask you this, though. Is she the craziest one you picked up all week?</p>
+
+      <p class="action">Dee thinks on it for a second. A MONTAGE of previous trips is shown.</p>
+
+      <p class="scene-heading">TRIP ONE.</p>
+
+      <p class="character">YOUNG WHITE GUY</p>
+      <p class="dialogue">Putting ketchup on a hot dog is a form of communism. Right? Am I right??</p>
+
+      <p class="scene-heading">TRIP TWO.</p>
+
+      <p class="character">HISPANIC DUDE</p>
+      <p class="dialogue">How come it's always some tall, handsome stranger? Why it can't be a short, ugly muhfucka you already know? Huh?</p>
+
+      <p class="scene-heading">TRIP THREE.</p>
+
+      <p class="character">YOUNG BLACK GIRL</p>
+      <p class="parenthetical">(on the phone)</p>
+      <p class="dialogue">That girl knees knobby as hell. Nah, dead-ass, her shit look like Popeye's elbows. Pointing in every direction except forward.</p>
+
+      <p class="character">GIRL ON SPEAKERPHONE</p>
+      <p class="dialogue">Built like a bad decision. Just hills and valleys but no damn peaks.</p>
+
+      <p class="character">YOUNG BLACK GIRL</p>
+      <p class="dialogue">Basically!</p>
+
+      <p class="scene-heading">TRIP FOUR.</p>
+
+      <p class="action">The passenger is an Overweight Middle-Aged White Guy.</p>
+
+      <p class="character">OMAWG</p>
+      <p class="dialogue">I mean, why do we call it sex work? Shouldn't it be called a…</p>
+      <p class="parenthetical">(looks both ways)</p>
+      <p class="dialogue">lemme get closer so they don't hear.</p>
+
+      <p class="character">DEE</p>
+      <p class="dialogue">So who don't hear what??</p>
+
+      <p class="action">He leans forward. Dee leans away.</p>
+
+      <p class="character">OMAWG</p>
+      <p class="parenthetical">(lower)</p>
+      <p class="dialogue">Shouldn't it be called…a nut job?</p>
+
+      <p class="character">DEE</p>
+      <p class="parenthetical">(pause)</p>
+      <p class="dialogue">Bro, what??</p>
+
+      <p class="scene-heading">TRIP FIVE.</p>
+
+      <p class="action">At a red light, Dee is visibly annoyed and buries his head in the steering wheel. His passenger — a Middle-Aged White Woman — sings to the tune of "FRIENDS" by WHODINI.</p>
+
+      <p class="character">MAWW</p>
+      <p class="parenthetical">(singing)</p>
+      <p class="dialogue">Cramps! How many of us have them? Cramps! The kind that always hurts us. Cramps! I pray they don't go any further… cramps!</p>
+
+      <p class="scene-heading">BACK TO THE PRESENT.</p>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <span class="skull">☠</span> &nbsp; MUTANT CINEMA &nbsp; <span class="skull">☠</span> &nbsp; Cult • Horror • Mutant &nbsp; <span class="skull">☠</span>
+</footer>
+
+<script>
+  /* -------- View switching -------- */
+  const views = document.querySelectorAll('.view');
+  const navItems = document.querySelectorAll('nav li[data-nav]');
+
+  function showView(viewName) {
+    views.forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+    navItems.forEach(li => li.classList.toggle('active', li.dataset.nav === viewName));
+
+    // Pause the active video when leaving home; resume when returning
+    const main = document.getElementById('bumper');
+    const loop = document.getElementById('bumperLoop');
+    if (viewName === 'home') {
+      if (loop.classList.contains('show')) {
+        loop.play().catch(()=>{});
+      } else if (!main.ended) {
+        main.play().catch(()=>{});
+      }
+    } else {
+      main.pause();
+      loop.pause();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* -------- Summary toggling -------- */
+  const summaries = document.querySelectorAll('.summary-content');
+  const emptyState = document.getElementById('emptyState');
+  const hotspots = document.querySelectorAll('.hotspot[data-movie]');
+  const readIntroBtn = document.getElementById('readIntroBtn');
+  const introCrumb = document.getElementById('introCrumb');
+
+  // tracks which movie is currently "selected" (i.e., its summary is visible)
+  let selectedMovie = null;
+
+  function showSummary(movie) {
+    summaries.forEach(s => s.classList.remove('show'));
+    hotspots.forEach(h => h.classList.toggle('selected', h.dataset.movie === movie));
+
+    if (movie) {
+      const target = document.getElementById('summary-' + movie);
+      if (target) {
+        target.classList.add('show');
+        emptyState.style.display = 'none';
+        selectedMovie = movie;
+      }
+    } else {
+      emptyState.style.display = 'flex';
+      selectedMovie = null;
+    }
+  }
+
+  /* -------- Intro page handling -------- */
+  const introPanels = {
+    ghoulish:  document.getElementById('intro-ghoulish'),
+    atrocious: document.getElementById('intro-atrocious'),
+    drivebuys: document.getElementById('intro-drivebuys'),
+  };
+  const movieLabels = {
+    ghoulish:  'Ghoulish',
+    atrocious: 'Atrocious',
+    drivebuys: 'Drive Buys',
+  };
+
+  function showIntro(movie) {
+    if (!movie || !introPanels[movie]) return;
+    Object.values(introPanels).forEach(p => p.style.display = 'none');
+    introPanels[movie].style.display = 'block';
+    introCrumb.textContent = movieLabels[movie];
+    showView('intro');
+  }
+
+  // Wire up the READ INTRO hotspot — only does something if a movie is selected
+  readIntroBtn.addEventListener('click', () => {
+    if (selectedMovie) {
+      showIntro(selectedMovie);
+    } else {
+      // gentle nudge: briefly highlight the empty state
+      emptyState.style.transition = 'transform 0.15s ease';
+      emptyState.style.transform = 'scale(1.04)';
+      setTimeout(() => { emptyState.style.transform = ''; }, 200);
+    }
+  });
+
+  /* -------- Wire up clicks -------- */
+  document.querySelectorAll('[data-view]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      const view = el.dataset.view;
+      const movie = el.dataset.movie;
+      showView(view);
+      if (movie) {
+        showSummary(movie);
+      } else if (view === 'scripts') {
+        // arriving at scripts page without a specific movie
+        showSummary(null);
+      }
+    });
+  });
+
+  hotspots.forEach(btn => {
+    btn.addEventListener('click', () => showSummary(btn.dataset.movie));
+  });
+
+  /* -------- Bumper video: handle autoplay-block and load errors -------- */
+  const bumper = document.getElementById('bumper');
+  const bumperLoop = document.getElementById('bumperLoop');
+  const unmuteBtn = document.getElementById('unmuteBtn');
+  const playOverlay = document.getElementById('playOverlay');
+  const videoError = document.getElementById('videoError');
+
+  // Tracks whether the main bumper has played to completion
+  let bumperFinished = false;
+
+  // hide play overlay when video starts playing
+  bumper.addEventListener('playing', () => {
+    playOverlay.classList.add('hidden');
+  });
+
+  // when the main bumper finishes, hand off to the looping intros video
+  bumper.addEventListener('ended', () => {
+    bumperFinished = true;
+    bumperLoop.classList.add('show');
+    bumperLoop.muted = bumper.muted; // carry the current mute state over
+    bumperLoop.currentTime = 0;
+    bumperLoop.play().catch(err => {
+      console.warn('Loop autoplay failed, retrying muted:', err);
+      bumperLoop.muted = true;
+      bumperLoop.play().catch(()=>{});
+    });
+    // hide the main bumper underneath so it can't be seen during the fade
+    bumper.style.visibility = 'hidden';
+  });
+
+  // ------- Robust looping for the intros video -------
+  // We don't use the HTML `loop` attribute or rely on the `ended` event alone
+  // because some browsers seek to a non-zero point on restart. Instead we:
+  //  1) Pre-empt the end by ~80ms via timeupdate and seek back to 0
+  //  2) Also handle `ended` as a fallback, waiting for the seek to complete
+  //     before calling play() (avoids the "starts mid-file" race condition)
+  let isRewinding = false;
+
+  bumperLoop.addEventListener('timeupdate', () => {
+    if (isRewinding) return;
+    const d = bumperLoop.duration;
+    if (!d || isNaN(d)) return;
+    // rewind a hair early so the user never sees the very last frame freeze
+    if (bumperLoop.currentTime >= d - 0.08) {
+      isRewinding = true;
+      bumperLoop.currentTime = 0;
+    }
+  });
+
+  // when the seek back to 0 completes, clear the flag and ensure playback continues
+  bumperLoop.addEventListener('seeked', () => {
+    if (isRewinding) {
+      isRewinding = false;
+      bumperLoop.play().catch(()=>{});
+    }
+  });
+
+  // fallback: if `ended` ever fires (timeupdate missed it), reset hard
+  bumperLoop.addEventListener('ended', () => {
+    bumperLoop.currentTime = 0;
+    // play() once we know the seek landed
+    const onSeeked = () => {
+      bumperLoop.removeEventListener('seeked', onSeeked);
+      bumperLoop.play().catch(()=>{});
+    };
+    bumperLoop.addEventListener('seeked', onSeeked);
+  });
+
+  // try to autoplay the main bumper; if blocked, surface the play overlay
+  function tryAutoplay() {
+    if (bumperFinished) return;
+    const p = bumper.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        playOverlay.classList.add('hidden');
+      }).catch(err => {
+        console.warn('Autoplay blocked:', err);
+        playOverlay.classList.remove('hidden');
+      });
+    }
+  }
+
+  // user clicks the play overlay
+  playOverlay.addEventListener('click', () => {
+    bumper.muted = true;
+    bumper.play().then(() => {
+      playOverlay.classList.add('hidden');
+    }).catch(err => {
+      console.error('Play failed:', err);
+      videoError.classList.add('show');
+    });
+  });
+
+  // surface load errors clearly
+  bumper.addEventListener('error', (e) => {
+    console.error('Video error:', bumper.error);
+    videoError.classList.add('show');
+    playOverlay.classList.add('hidden');
+  });
+
+  // kick it off
+  tryAutoplay();
+
+  // Unmute button — controls whichever video is currently active
+  function activeVideo() {
+    return bumperFinished ? bumperLoop : bumper;
+  }
+  unmuteBtn.addEventListener('click', () => {
+    const v = activeVideo();
+    v.muted = !v.muted;
+    unmuteBtn.textContent = v.muted ? '🔇 Tap for sound' : '🔊 Mute';
+    if (!v.muted) v.play().catch(()=>{});
+  });
+</script>
+
+</body>
+</html>
